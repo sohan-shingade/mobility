@@ -62,19 +62,18 @@ tuck:svg(`<circle cx="96" cy="80" r="30" fill="#e9edf1"/><circle cx="110" cy="74
 rest:svg(`<text x="100" y="120" text-anchor="middle" font-size="64" fill="#facc15">⇄</text>`)
 };
 const moves=[
- {n:"Hip flexor stretch",f:"hip",c:"Back knee down. Squeeze that glute hard, tuck your hips under, lean forward slightly.",s:[["Left knee down",45],["Right knee down",45]]},
- {n:"Supported deep squat",f:"squat",c:"Hold a pole. Sit all the way down, heels flat, rock side to side.",s:[["Hold 1",40],["Hold 2",40]]},
- {n:"Knee-to-wall ankle",f:"ankle",c:"Toes a few inches from wall. Drive knee to wall, heel stays down. About 8 reps.",s:[["Left foot",30],["Right foot",30]]},
- {n:"Doorway pec stretch",f:"pec",c:"Forearm on frame, elbow at shoulder height. Step through, chest open.",s:[["Left arm",30],["Right arm",30]]},
- {n:"Open books",f:"book",c:"Lie on your side, knees bent. Rotate top arm open behind you, follow it with your eyes. About 6 reps.",s:[["Lying on left side",30],["Lying on right side",30]]},
- {n:"Wall slides",f:"slide",c:"Back and arms on wall. Slide up and down slowly. Shoulders stay DOWN, no shrug. 10 reps.",s:[["",30]]},
- {n:"Chin tucks",f:"tuck",c:"Pull head straight back, make a double chin. Hold 2 seconds. 10 reps.",s:[["",30]]}
+ {n:"Hip flexor stretch",f:"hip",in:8,sw:6,c:"Back knee down. Squeeze that glute hard, tuck your hips under, lean forward slightly.",s:[["Left knee down",45],["Right knee down",45]]},
+ {n:"Supported deep squat",f:"squat",in:10,sw:8,swl:"Rest",c:"Hold a pole. Sit all the way down, heels flat, rock side to side.",s:[["Hold 1",40],["Hold 2",40]]},
+ {n:"Knee-to-wall ankle",f:"ankle",in:10,sw:5,c:"Toes a few inches from wall. Drive knee to wall, heel stays down. About 8 reps.",s:[["Left foot",30],["Right foot",30]]},
+ {n:"Doorway pec stretch",f:"pec",in:10,sw:5,c:"Forearm on frame, elbow at shoulder height. Step through, chest open.",s:[["Left arm",30],["Right arm",30]]},
+ {n:"Open books",f:"book",in:10,sw:6,swl:"Roll over",c:"Lie on your side, knees bent. Rotate top arm open behind you, follow it with your eyes. About 6 reps.",s:[["Lying on left side",30],["Lying on right side",30]]},
+ {n:"Wall slides",f:"slide",in:10,c:"Back and arms on wall. Slide up and down slowly. Shoulders stay DOWN, no shrug. 10 reps.",s:[["",30]]},
+ {n:"Chin tucks",f:"tuck",in:4,c:"Pull head straight back, make a double chin. Hold 2 seconds. 10 reps.",s:[["",30]]}
 ];
-const SW_MOVE=15,SW_SIDE=8;
 // flatten into segments
 const seg=[];
 moves.forEach((m,mi)=>m.s.forEach(([side,t],si)=>{
-  seg.push({rest:true,t:si?SW_SIDE:SW_MOVE,m,mi,side,label:si?"Switch":"Get ready"});
+  seg.push({rest:true,t:si?m.sw:m.in,m,mi,side,label:si?(m.swl||"Switch"):"Get ready"});
   seg.push({rest:false,t,m,mi,side});
 }));
 const TOT=seg.reduce((a,s)=>a+s.t,0);
