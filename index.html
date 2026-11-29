@@ -28,15 +28,17 @@ button{flex:1;border:0;border-radius:14px;padding:18px 0;font-size:18px;font-wei
 #go{background:#4ade80;color:#06210f;flex:2}
 .rest #name{color:#facc15}.rest #barf,.rest .ring{stroke:#facc15}
 .done #fig{display:none}
+.flash{animation:fl .5s}@keyframes fl{0%{background:#4ade80}100%{background:#0b0d10}}
 </style></head><body>
-<header><span>7-min Mobility</span><span id="total">0:00 / 0:00</span></header>
+<header><span id="total">0:00 / 0:00</span><button id="mute" style="flex:0;padding:8px 14px;font-size:15px;border-radius:10px">🔊 Sound</button></header>
+<label id="hl" style="position:absolute;opacity:0;pointer-events:none"><input type="checkbox" switch id="hc"></label>
 <div id="bar"><div id="barf"></div></div>
 <main>
   <div id="step">Ready</div>
   <div id="name">Press start</div>
   <div id="side"></div>
   <div id="fig"></div>
-  <div id="cue">Screen stays on. Voice tells you each move. Turn your sound up.</div>
+  <div id="cue">Screen stays on. Sound: voice + beeps. Muted: vibrations — 2 buzzes = get ready, 3 = go, 1 per second at the end.</div>
   <div id="ringwrap"><svg width="120" height="120"><circle cx="60" cy="60" r="52" stroke="#1c2229" stroke-width="9" fill="none"/><circle class="ring" id="ring" cx="60" cy="60" r="52" stroke="#4ade80" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div id="time">7:00</div></div>
   <div id="next"></div>
 </main>
@@ -68,19 +70,24 @@ const moves=[
  {n:"Wall slides",f:"slide",c:"Back and arms on wall. Slide up and down slowly. Shoulders stay DOWN, no shrug. 10 reps.",s:[["",30]]},
  {n:"Chin tucks",f:"tuck",c:"Pull head straight back, make a double chin. Hold 2 seconds. 10 reps.",s:[["",30]]}
 ];
-const SW=5;
+const SW_MOVE=15,SW_SIDE=8;
 // flatten into segments
 const seg=[];
 moves.forEach((m,mi)=>m.s.forEach(([side,t],si)=>{
-  seg.push({rest:true,t:SW,m,mi,side,label:si?"Switch":"Get ready"});
+  seg.push({rest:true,t:si?SW_SIDE:SW_MOVE,m,mi,side,label:si?"Switch":"Get ready"});
   seg.push({rest:false,t,m,mi,side});
 }));
 const TOT=seg.reduce((a,s)=>a+s.t,0);
 const $=id=>document.getElementById(id);
 let i=-1,left=0,run=false,tick=null,wl=null,ac=null;
 const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
-function beep(f=880,d=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+let muted=localStorage.muted==="1";
+function setMute(){$("mute").textContent=muted?"🔇 Muted":"🔊 Sound";localStorage.muted=muted?"1":"0"}
+function tap(){if(navigator.vibrate)navigator.vibrate(120);else try{$("hl").click()}catch(e){}}
+function buzz(n){for(let k=0;k<n;k++)setTimeout(tap,k*220)}
+function flash(){document.body.classList.remove("flash");void document.body.offsetWidth;document.body.classList.add("flash")}
+function say(t){if(muted)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+function beep(f=880,d=.12){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 async function wake(){try{wl=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(run&&document.visibilityState==="visible")wake()});
 function nextWork(k){for(let j=k+1;j<seg.length;j++)if(!seg[j].rest)return seg[j];return null}
@@ -107,23 +114,24 @@ function go(k){
   if(k>=seg.length)return finish();
   i=Math.max(0,k);left=seg[i].t;show();draw();
   const s=seg[i];
-  if(s.rest)say(`${s.label}. ${s.m.n}${s.side?", "+s.side:""}.`);
-  else{beep(1046,.25);say(s.side?`Go. ${s.side}.`:"Go.")}
+  if(s.rest){buzz(2);say(`${s.label}. ${s.m.n}${s.side?", "+s.side:""}.`)}
+  else{buzz(3);flash();beep(1046,.25);say(s.side?`Go. ${s.side}.`:"Go.")}
 }
 function loop(){
   left-=0.25;
   const c=Math.ceil(left);
-  if(left>0&&Math.abs(left-c)<0.01&&c<=3&&c>=1)beep(c===1?660:540);
+  if(left>0&&Math.abs(left-c)<0.01&&c<=3&&c>=1){beep(c===1?660:540);buzz(1)}
   if(!seg[i].rest&&Math.abs(left-10)<0.01&&seg[i].t>=30)say("Ten seconds");
   if(left<=0){go(i+1);return}
   draw();
 }
 function start(){run=true;$("go").textContent="Pause";wake();tick=setInterval(loop,250)}
 function pause(){run=false;$("go").textContent="Resume";clearInterval(tick);speechSynthesis.cancel();try{wl&&wl.release()}catch(e){}}
-function finish(){pause();document.body.className="done";$("step").textContent="Done";$("name").textContent="Nice work 💪";$("side").textContent="";$("cue").textContent="Do the squat hold again at home today, 1–2 min total.";$("next").textContent="";$("time").textContent="✓";$("barf").style.width="100%";$("go").textContent="Again";i=-1;say("Done. Nice work.")}
+function finish(){pause();buzz(4);document.body.className="done";$("step").textContent="Done";$("name").textContent="Nice work 💪";$("side").textContent="";$("cue").textContent="Do the squat hold again at home today, 1–2 min total.";$("next").textContent="";$("time").textContent="✓";$("barf").style.width="100%";$("go").textContent="Again";i=-1;say("Done. Nice work.")}
 $("go").onclick=()=>{ if(!ac){beep(1,.01)} if(i<0){go(0);start()} else if(run)pause(); else start()};
 $("skip").onclick=()=>{if(i<0)return;go(i+1)};
 $("back").onclick=()=>{if(i<0)return;go(left<seg[i].t-2?i:i-1)};
+$("mute").onclick=()=>{muted=!muted;setMute();if(muted)speechSynthesis.cancel()};setMute();
 $("time").textContent=fmt(TOT);
 $("fig").innerHTML=F.hip;
 </script>
