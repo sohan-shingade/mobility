@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0d10">
+<title>7-min Mobility</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0d10;color:#e9edf1;font-family:-apple-system,system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0 6px;font-size:14px;color:#8a96a3}
+#bar{height:4px;background:#1c2229;border-radius:2px;overflow:hidden}
+#barf{height:100%;width:0;background:#4ade80;transition:width .3s linear}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#step{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#8a96a3}
+#name{font-size:26px;font-weight:700;line-height:1.15}
+#side{font-size:17px;color:#4ade80;font-weight:600;min-height:22px}
+#fig{width:min(62vw,260px);height:min(62vw,260px)}
+#fig svg{width:100%;height:100%}
+#cue{font-size:16px;color:#c4ccd4;max-width:340px;line-height:1.35;min-height:44px}
+#ringwrap{position:relative;width:120px;height:120px}
+#ringwrap svg{transform:rotate(-90deg)}
+#time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}
+#next{font-size:14px;color:#8a96a3;min-height:18px}
+footer{display:flex;gap:10px;padding:12px 0 18px}
+button{flex:1;border:0;border-radius:14px;padding:18px 0;font-size:18px;font-weight:600;background:#1c2229;color:#e9edf1}
+#go{background:#4ade80;color:#06210f;flex:2}
+.rest #name{color:#facc15}.rest #barf,.rest .ring{stroke:#facc15}
+.done #fig{display:none}
+</style></head><body>
+<header><span>7-min Mobility</span><span id="total">0:00 / 0:00</span></header>
+<div id="bar"><div id="barf"></div></div>
+<main>
+  <div id="step">Ready</div>
+  <div id="name">Press start</div>
+  <div id="side"></div>
+  <div id="fig"></div>
+  <div id="cue">Screen stays on. Voice tells you each move. Turn your sound up.</div>
+  <div id="ringwrap"><svg width="120" height="120"><circle cx="60" cy="60" r="52" stroke="#1c2229" stroke-width="9" fill="none"/><circle class="ring" id="ring" cx="60" cy="60" r="52" stroke="#4ade80" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div id="time">7:00</div></div>
+  <div id="next"></div>
+</main>
+<footer><button id="back">◀︎</button><button id="go">Start</button><button id="skip">▶︎</button></footer>
+<script>
+const L='stroke="#e9edf1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const G='<line x1="5" y1="185" x2="195" y2="185" stroke="#2a323b" stroke-width="3"/>';
+const head=(x,y,r=12)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e9edf1"/>`;
+const pl=p=>`<polyline points="${p}" ${L}/>`;
+const arrow=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4ade80" stroke-width="4" stroke-linecap="round" marker-end="url(#a)"/>`;
+const defs='<defs><marker id="a" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#4ade80"/></marker></defs>';
+const svg=b=>`<svg viewBox="0 0 200 200">${defs}${G}${b}</svg>`;
+const F={
+hip:svg(pl("20,180 62,180 88,128 138,128 138,180")+pl("88,128 88,70")+pl("88,78 100,104 96,126")+head(88,52)+arrow(70,150,96,150)),
+squat:svg(`<line x1="165" y1="30" x2="165" y2="185" stroke="#64748b" stroke-width="6"/>`+pl("128,182 132,136 88,164")+pl("88,164 112,104")+pl("112,110 164,112")+head(120,86)+arrow(60,140,60,170)),
+ankle:svg(`<line x1="178" y1="20" x2="178" y2="185" stroke="#64748b" stroke-width="6"/>`+pl("62,180 96,180 122,132 170,140 148,182")+pl("122,132 122,74")+pl("122,82 150,96 176,98")+head(124,56)+arrow(138,160,164,152)),
+pec:svg(`<rect x="96" y="20" width="10" height="165" fill="#64748b"/>`+pl("92,182 108,148 118,114 138,148 152,182")+pl("118,114 126,64")+pl("124,70 101,72 101,40")+head(132,48)+arrow(140,100,162,100)),
+book:svg(pl("40,170 112,170 142,148 118,176")+pl("62,168 90,168")+head(28,162)+`<path d="M70 165 Q60 95 120 120" stroke="#4ade80" stroke-width="4" fill="none" stroke-dasharray="5 6" marker-end="url(#a)"/>`+pl("70,165 70,118")),
+slide:svg(`<rect x="40" y="15" width="120" height="170" fill="#151a20"/>`+pl("100,62 100,122")+pl("100,122 86,182")+pl("100,122 114,182")+pl("100,68 68,74 62,38")+pl("100,68 132,74 138,38")+head(100,46)+arrow(176,120,176,60)+arrow(24,120,24,60)),
+tuck:svg(`<circle cx="96" cy="80" r="30" fill="#e9edf1"/><circle cx="110" cy="74" r="4" fill="#0b0d10"/>`+pl("88,110 86,150")+pl("40,160 86,150 140,160")+arrow(168,80,134,80)),
+rest:svg(`<text x="100" y="120" text-anchor="middle" font-size="64" fill="#facc15">⇄</text>`)
+};
+const moves=[
+ {n:"Hip flexor stretch",f:"hip",c:"Back knee down. Squeeze that glute hard, tuck your hips under, lean forward slightly.",s:[["Left knee down",45],["Right knee down",45]]},
+ {n:"Supported deep squat",f:"squat",c:"Hold a pole. Sit all the way down, heels flat, rock side to side.",s:[["Hold 1",40],["Hold 2",40]]},
+ {n:"Knee-to-wall ankle",f:"ankle",c:"Toes a few inches from wall. Drive knee to wall, heel stays down. About 8 reps.",s:[["Left foot",30],["Right foot",30]]},
+ {n:"Doorway pec stretch",f:"pec",c:"Forearm on frame, elbow at shoulder height. Step through, chest open.",s:[["Left arm",30],["Right arm",30]]},
+ {n:"Open books",f:"book",c:"Lie on your side, knees bent. Rotate top arm open behind you, follow it with your eyes. About 6 reps.",s:[["Lying on left side",30],["Lying on right side",30]]},
+ {n:"Wall slides",f:"slide",c:"Back and arms on wall. Slide up and down slowly. Shoulders stay DOWN, no shrug. 10 reps.",s:[["",30]]},
+ {n:"Chin tucks",f:"tuck",c:"Pull head straight back, make a double chin. Hold 2 seconds. 10 reps.",s:[["",30]]}
+];
+const SW=5;
+// flatten into segments
+const seg=[];
+moves.forEach((m,mi)=>m.s.forEach(([side,t],si)=>{
+  seg.push({rest:true,t:SW,m,mi,side,label:si?"Switch":"Get ready"});
+  seg.push({rest:false,t,m,mi,side});
+}));
+const TOT=seg.reduce((a,s)=>a+s.t,0);
+const $=id=>document.getElementById(id);
+let i=-1,left=0,run=false,tick=null,wl=null,ac=null;
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+function beep(f=880,d=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+async function wake(){try{wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(run&&document.visibilityState==="visible")wake()});
+function nextWork(k){for(let j=k+1;j<seg.length;j++)if(!seg[j].rest)return seg[j];return null}
+function show(){
+  const s=seg[i];
+  document.body.className=s.rest?"rest":"";
+  $("step").textContent=`Move ${s.mi+1} of ${moves.length}`;
+  $("name").textContent=s.rest?`${s.label}: ${s.m.n}`:s.m.n;
+  $("side").textContent=s.side;
+  $("fig").innerHTML=F[s.m.f];
+  $("cue").textContent=s.m.c;
+  const up=s.rest?null:nextWork(i);
+  $("next").textContent=up?`Next: ${up.m.n}${up.side?" · "+up.side:""}`:(s.rest?"":"Last one");
+}
+function draw(){
+  const s=seg[i];
+  $("time").textContent=fmt(Math.ceil(left));
+  $("ring").style.strokeDashoffset=326.7*(1-left/s.t);
+  const done=seg.slice(0,i).reduce((a,x)=>a+x.t,0)+(s.t-left);
+  $("barf").style.width=(100*done/TOT)+"%";
+  $("total").textContent=fmt(done)+" / "+fmt(TOT);
+}
+function go(k){
+  if(k>=seg.length)return finish();
+  i=Math.max(0,k);left=seg[i].t;show();draw();
+  const s=seg[i];
+  if(s.rest)say(`${s.label}. ${s.m.n}${s.side?", "+s.side:""}.`);
+  else{beep(1046,.25);say(s.side?`Go. ${s.side}.`:"Go.")}
+}
+function loop(){
+  left-=0.25;
+  const c=Math.ceil(left);
+  if(left>0&&Math.abs(left-c)<0.01&&c<=3&&c>=1)beep(c===1?660:540);
+  if(!seg[i].rest&&Math.abs(left-10)<0.01&&seg[i].t>=30)say("Ten seconds");
+  if(left<=0){go(i+1);return}
+  draw();
+}
+function start(){run=true;$("go").textContent="Pause";wake();tick=setInterval(loop,250)}
+function pause(){run=false;$("go").textContent="Resume";clearInterval(tick);speechSynthesis.cancel();try{wl&&wl.release()}catch(e){}}
+function finish(){pause();document.body.className="done";$("step").textContent="Done";$("name").textContent="Nice work 💪";$("side").textContent="";$("cue").textContent="Do the squat hold again at home today, 1–2 min total.";$("next").textContent="";$("time").textContent="✓";$("barf").style.width="100%";$("go").textContent="Again";i=-1;say("Done. Nice work.")}
+$("go").onclick=()=>{ if(!ac){beep(1,.01)} if(i<0){go(0);start()} else if(run)pause(); else start()};
+$("skip").onclick=()=>{if(i<0)return;go(i+1)};
+$("back").onclick=()=>{if(i<0)return;go(left<seg[i].t-2?i:i-1)};
+$("time").textContent=fmt(TOT);
+$("fig").innerHTML=F.hip;
+</script>
+</body></html>
